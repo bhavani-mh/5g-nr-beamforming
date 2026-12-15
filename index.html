@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5G NR Beamforming</title>
+<meta name="claude:search" content="An interactive scroll-driven explainer website about 5G NR beamforming. Scrolling flies a 3D camera through a night city to a rooftop antenna, shows omnidirectional waves, forms a focused beam and locks it onto a moving user, then offers an antenna-array lab, a beam-management stepper and a Cramér–Rao bound calculator. Dark navy with cyan and orange, like a scrollytelling landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050a14;--bg2:#0a1528;--bg3:#0f1e38;--ink:#e9f2ff;--mut:#9cb0d0;--cy:#33d9ff;--or:#ff9a2e;--pu:#a98bff;--line:rgba(120,170,255,.18);--hd:'Sora',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Inter',system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.08;margin:0 0 .5em;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:20px}p{margin:0 0 1em}a{color:var(--cy)}
+.band{padding-block:clamp(56px,8vw,110px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mut);font-size:17px;max-width:62ch}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:18px;padding:12px max(4vw,16px);background:linear-gradient(#050a14ee,#050a1400)}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px var(--hd);color:var(--ink);text-decoration:none;flex:none}
+.brand svg{width:28px;height:28px}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--mut);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:99px;white-space:nowrap}
+nav a:hover{color:var(--ink);background:#ffffff10}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--cy),var(--or));z-index:21}
+@media(max-width:700px){nav a{padding:10px 8px;font-size:13px}.brand span{display:none}}
+</style>
+<div id="prog"></div>
+<header>
+  <a class="brand" href="#top" aria-label="5G NR Beamforming home"><svg viewBox="0 0 32 32" fill="none"><path d="M16 27V13" stroke="#9cb0d0" stroke-width="2.4" stroke-linecap="round"/><rect x="12.5" y="6" width="7" height="9" rx="2" fill="#0f1e38" stroke="#33d9ff" stroke-width="2"/><path d="M22 7c3 2 3 7 0 9M25 4c5 4 5 11 0 15" stroke="#ff9a2e" stroke-width="2" stroke-linecap="round"/></svg><span>5G NR Beamforming</span></a>
+  <nav class="scroll" aria-label="Sections"><a href="#story">Story</a><a href="#lab">Array lab</a><a href="#manage">Beam management</a><a href="#crb">Angle accuracy</a><a href="#optimize">Optimization</a><a href="#impact">Impact</a></nav>
+</header>
+
+<style>
+#story{position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(120% 80% at 70% 20%,#10264a 0%,#050a14 60%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s}
+#gl.on{opacity:1}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-130%);font:600 13px var(--hd);color:var(--ink);background:#050a14cc;border:1px solid var(--line);padding:5px 10px;border-radius:99px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+.tag i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--c,#33d9ff);vertical-align:1px}
+.vign{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#050a14d0 0%,#050a1460 34%,#050a1400 60%),linear-gradient(#050a1400 70%,#050a14 100%)}
+.steps{position:relative;margin-top:-100vh;margin-top:-100svh;z-index:2}
+.step{min-height:120vh;display:flex;align-items:center;padding:90px max(5vw,16px)}
+.card{max-width:470px;background:#071124d9;border:1px solid var(--line);border-radius:22px;padding:28px 30px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 80px #0008}
+.card h2{font-size:clamp(28px,3.4vw,40px)}
+.card p{color:#c6d4ec;margin:0}
+.card .k{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.k span{font-size:13px;padding:6px 12px;border-radius:99px;background:#ffffff0d;border:1px solid var(--line);color:var(--ink)}
+.k span b{color:var(--or);font-weight:600}
+.hero .card{max-width:600px;background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0}
+.hero h1{font-size:clamp(44px,7vw,88px);margin-bottom:.25em}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:#c6d4ec;max-width:34ch}
+.cue{display:inline-flex;align-items:center;gap:10px;margin-top:28px;color:var(--cy);font:600 14px var(--hd)}
+.cue i{width:22px;height:34px;border:2px solid var(--cy);border-radius:12px;position:relative}
+.cue i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--cy);animation:cue 1.6s infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+.live{color:var(--or);font-weight:600}
+.no3d .stage{background:radial-gradient(90% 70% at 75% 30%,#173a6e 0%,#0a1528 45%,#050a14 80%)}
+@media(max-width:760px){.step{align-items:flex-end;padding-bottom:12vh}.card{max-width:none;width:100%}.vign{background:linear-gradient(#050a1400 35%,#050a14e6 100%)}.hero .card{background:#071124cc;padding:22px;border-radius:20px;border:1px solid var(--line)}}
+</style>
+<section id="story" aria-label="Scroll story">
+  <div class="stage" id="top">
+    <canvas id="gl" aria-label="3D city with a rooftop antenna forming a beam toward a user"></canvas>
+    <div class="vign"></div>
+    <div id="tags"></div>
+  </div>
+  <div class="steps">
+    <div class="step hero" data-i="0"><div class="card">
+      <h1>5G NR Beamforming</h1>
+      <p>Follow one signal from a city rooftop to a phone in the street, and see how an antenna array puts its energy exactly where it is needed.</p>
+      <a class="cue" href="#s1"><i></i>Scroll to fly in</a>
+    </div></div>
+    <div class="step" id="s1" data-i="1"><div class="card">
+      <h2>Cities run on wireless</h2>
+      <p>Modern cities depend on wireless connectivity: phones, cars, cameras and sensors all share the same air, and demand for higher data rates keeps growing.</p>
+      <div class="k"><span>Dense users</span><span>Limited spectrum</span><span>Rising data rates</span></div>
+    </div></div>
+    <div class="step" data-i="2"><div class="card">
+      <h2>The old way: broadcast everywhere</h2>
+      <p>A conventional base station radiates energy in many directions at once. Most of it never reaches the user. It spreads into neighbouring cells and fades with distance.</p>
+      <div class="k"><span><b>Interference</b> with nearby cells</span><span><b>Propagation loss</b></span><span><b>Wasted power</b></span></div>
+    </div></div>
+    <div class="step" data-i="3"><div class="card">
+      <h2>Many antennas, one controlled phase each</h2>
+      <p>5G NR answers with beamforming. The base station's antenna array feeds every element with a controlled phase, so the waves leave in a precise timing pattern.</p>
+      <div class="k"><span>Antenna array</span><span>Per-element phase φ</span><span>Phase step Δφ</span></div>
+    </div></div>
+    <div class="step" data-i="4"><div class="card">
+      <h2>Constructive here, destructive elsewhere</h2>
+      <p>Where the waves add in phase, the interference is constructive and forms a strong main lobe. In other directions it is destructive, leaving only weaker side lobes.</p>
+      <div class="k"><span><b>Main lobe</b> toward the target</span><span>Weaker side lobes</span></div>
+    </div></div>
+    <div class="step" data-i="5"><div class="card">
+      <h2>Steering without moving</h2>
+      <p>Changing the phases steers the beam electronically, with no motor turning the antenna. As the user walks, the beam follows the user's angle. On a line-of-sight link, the angle of departure at the base station matches the angle of arrival at the device.</p>
+      <div class="k"><span>Electronic steering</span><span>θ<sub>AoD</sub> = θ<sub>AoA</sub> on line of sight</span></div>
+    </div></div>
+    <div class="step" data-i="6"><div class="card">
+      <h2>Beam management keeps it locked</h2>
+      <p>The base station sweeps beams across directions, the user measures each one, the best is determined and reported back, and the beam is then tracked as the user moves.</p>
+      <div class="k"><span>Now: <b id="sweepState">sweeping beams</b></span></div>
+    </div></div>
+  </div>
+</section>
+
+<style>
+.lab{background:linear-gradient(#050a14,#0a1528)}
+.lab .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:34px}
+.plot{background:#071124;border:1px solid var(--line);border-radius:22px;padding:14px}
+.plot svg{width:100%;height:auto;display:block}
+.ctl{display:grid;gap:18px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:6px}
+.ctl label output{color:var(--or);font-family:var(--hd)}
+input[type=range]{width:100%;height:44px;accent-color:var(--cy);background:none}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--cy);color:#04101f;border-color:var(--cy);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#ffffff07;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stat b{display:block;font:700 clamp(22px,2.6vw,30px) var(--hd);color:var(--ink)}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.hot b{color:var(--or)}
+.warn{color:var(--or);font-size:14px;min-height:1.5em;margin:0}
+.phases{display:flex;flex-wrap:wrap;gap:6px}
+.ph{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 9px 4px 5px;border-radius:99px;background:#ffffff08;border:1px solid var(--line)}
+.ph svg{width:20px;height:20px}
+@media(max-width:860px){.lab .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band lab" id="lab">
+  <div class="wrap">
+    <h2>Try the array yourself</h2>
+    <p class="lede">This is the real array factor of a uniform linear array. Add elements, steer the beam, or widen the spacing, and watch the main lobe, side lobes and per-element phases change together. The pattern is drawn in decibels, 40 dB range.</p>
+    <div class="grid">
+      <div class="plot"><svg id="polar" viewBox="0 0 600 340" role="img" aria-label="Polar radiation pattern of the array"></svg></div>
+      <div class="ctl">
+        <div><label for="nEl">Antenna elements <output id="nOut">16</output></label><input id="nEl" type="range" min="2" max="64" step="1" value="16"></div>
+        <div><label for="steer">Steering angle <output id="sOut">20°</output></label><input id="steer" type="range" min="-60" max="60" step="1" value="20"></div>
+        <div><label>Element spacing</label><div class="seg" id="dSeg"><button data-d="0.25" aria-pressed="false">λ/4</button><button data-d="0.5" aria-pressed="true">λ/2</button><button data-d="0.75" aria-pressed="false">3λ/4</button><button data-d="1" aria-pressed="false">λ</button></div></div>
+        <div class="stats">
+          <div class="stat hot"><b id="gain">12.0 dB</b><span>array gain toward the target, 10·log₁₀N</span></div>
+          <div class="stat"><b id="hpbw">6.8°</b><span>half-power beamwidth</span></div>
+          <div class="stat"><b id="sll">−13.3 dB</b><span>highest side lobe</span></div>
+          <div class="stat"><b id="dphi">61.6°</b><span>phase step Δφ between elements</span></div>
+        </div>
+        <p class="warn" id="warn"></p>
+        <div><label>Phase fed to each element</label><div class="phases" id="phases"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mg{background:var(--bg2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 18px}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#ffffff08;color:var(--mut);cursor:pointer;font-weight:600}
+.chips button[aria-selected=true]{background:var(--or);border-color:var(--or);color:#1a0d00}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.mgrid .plot{padding:8px}
+.mtext h3{font-size:clamp(22px,2.4vw,28px)}
+.mtext p{color:#c6d4ec}
+.pn{display:flex;gap:10px;margin-top:18px}
+.pn button{min-height:44px;min-width:110px;border-radius:12px;border:1px solid var(--line);background:#ffffff0a;color:var(--ink);cursor:pointer;font-weight:600}
+#bmSvg .beam{transition:opacity .4s,fill .4s,stroke .4s}
+@media(max-width:860px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band mg" id="manage">
+  <div class="wrap">
+    <h2>Beam management, step by step</h2>
+    <p class="lede">Four procedures from 5G NR keep the link aligned, and tracking keeps it aligned while the user moves. The signal quality bars come from the same array factor as the lab above.</p>
+    <div class="chips" role="tablist" id="bmChips"></div>
+    <div class="mgrid">
+      <div class="plot"><svg id="bmSvg" viewBox="0 0 800 430" role="img" aria-label="Base station, beams and user for the selected beam management step"></svg></div>
+      <div class="mtext"><h3 id="bmTitle"></h3><p id="bmText"></p>
+        <div class="pn"><button id="bmPrev">Previous</button><button id="bmNext">Next</button></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.crb{background:linear-gradient(var(--bg2),var(--bg))}
+.eqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0}
+.eq{background:#071124;border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.eq b{display:block;font:600 clamp(20px,2.2vw,26px) var(--hd);margin-bottom:6px;white-space:nowrap;overflow-x:auto}
+.eq span{color:var(--mut);font-size:14px}
+.eq.hl b{color:var(--or)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:860px){.eqs,.cgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band crb" id="crb">
+  <div class="wrap">
+    <h2>How precisely can the angle be found?</h2>
+    <p class="lede">To steer well, the base station must estimate the user's angle. The Cramér–Rao bound (CRB) is a theoretical lower bound on the variance of any unbiased estimator, so it says how precise angle estimation can possibly be.</p>
+    <div class="eqs">
+      <div class="eq"><b>Var(θ̂) ≥ CRB(θ)</b><span>no unbiased estimator can beat the bound</span></div>
+      <div class="eq"><b>CRB = J⁻¹</b><span>the inverse of the Fisher information J</span></div>
+      <div class="eq hl"><b>CRB(θ) = 1 / J(θ)</b><span>for a single parameter: more information, a lower bound</span></div>
+    </div>
+    <div class="cgrid">
+      <div class="plot"><svg id="crbSvg" viewBox="0 0 640 330" role="img" aria-label="Lowest possible angle error versus direction"></svg></div>
+      <div class="ctl">
+        <div><label for="snr">Signal-to-noise ratio <output id="snrOut">10 dB</output></label><input id="snr" type="range" min="-10" max="30" step="1" value="10"></div>
+        <div><label for="cN">Antenna elements <output id="cNOut">16</output></label><input id="cN" type="range" min="2" max="64" step="1" value="16"></div>
+        <div><label for="snap">Snapshots <output id="snapOut">20</output></label><input id="snap" type="range" min="1" max="200" step="1" value="20"></div>
+        <div class="read">
+          <div class="stat hot"><b id="r0">0.10°</b><span>best possible error at broadside, 0°</span></div>
+          <div class="stat"><b id="r45">0.14°</b><span>best possible error at 45°</span></div>
+        </div>
+        <p class="note">Curve: standard CRB for one source and a uniform linear array with half-wavelength spacing, CRB(θ) = 6 / (K·SNR·N(N²−1)·π²·cos²θ), shown as the root of the bound in degrees. Fisher information grows with SNR, snapshots K and array size N, so the bound falls; near endfire (cos θ → 0) it rises sharply.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.opt .ogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:center;margin-top:20px}
+.opt svg{width:100%;height:auto;display:block;max-width:560px;margin:0 auto}
+.olist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.olist li{display:flex;gap:14px;align-items:baseline;padding:14px 16px;border-radius:16px;background:#ffffff07;border:1px solid var(--line)}
+.olist li b{font:700 15px var(--hd);color:var(--cy);flex:none;width:1.4em}
+.olist li.on{border-color:var(--or);background:#ff9a2e14}
+.sim{margin-top:28px;padding:20px 22px;border-radius:18px;border:1px dashed #33d9ff55;color:#c6d4ec}
+@media(max-width:860px){.opt .ogrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band opt" id="optimize">
+  <div class="wrap">
+    <h2>Optimizing the beam with the CRB</h2>
+    <p class="lede">The optimization runs as a loop: it computes the array response, the Fisher information and the CRB, evaluates the objective, updates the beamforming parameters, and repeats until the stopping condition is met.</p>
+    <div class="ogrid">
+      <svg id="loop" viewBox="0 0 520 440" role="img" aria-label="Optimization loop with five steps"></svg>
+      <ol class="olist" id="olist"></ol>
+    </div>
+    <p class="sim">The approach is evaluated in a MATLAB simulation, where the CRB is plotted against angle for the compared methods.</p>
+  </div>
+</section>
+
+<style>
+.imp{background:var(--bg2)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:30px 0 56px}
+.fig{padding:20px;border-radius:20px;background:#050a14;border:1px solid var(--line)}
+.fig b{display:block;font:700 clamp(30px,3.6vw,44px) var(--hd);color:var(--cy);line-height:1.05;margin-bottom:8px}
+.fig:first-child b{color:var(--or)}
+.fig span{color:var(--mut);font-size:14px}
+.apps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.app{padding:22px 18px;border-radius:20px;background:linear-gradient(160deg,#0f1e38,#071124);border:1px solid var(--line)}
+.app svg{width:52px;height:52px;margin-bottom:12px}
+.app h3{font-size:18px;margin-bottom:6px}
+.app p{color:var(--mut);font-size:14px;margin:0}
+@media(max-width:1000px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.apps,.figs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band imp" id="impact">
+  <div class="wrap">
+    <h2>What beamforming delivers</h2>
+    <p class="lede">Directional beamforming, electronic steering, beam management and CRB-based analysis work together. Figures below are for a 16-element uniform array with half-wavelength spacing.</p>
+    <div class="figs">
+      <div class="fig"><b>+12 dB</b><span>array gain toward the user, 10·log₁₀16</span></div>
+      <div class="fig"><b>≈6.4°</b><span>half-power beamwidth at broadside</span></div>
+      <div class="fig"><b>−13.3 dB</b><span>first side lobe of a uniform array</span></div>
+      <div class="fig"><b>0</b><span>moving parts: steering is electronic</span></div>
+    </div>
+    <h3 style="font-size:clamp(22px,2.4vw,30px);margin-bottom:18px">Where it helps</h3>
+    <div class="apps" id="apps"></div>
+  </div>
+</section>
+
+<style>
+footer{padding:46px max(5vw,16px) 56px;background:var(--bg);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:center}
+footer p{margin:0;color:var(--mut);font-size:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:4px}
+</style>
+<footer>
+  <div class="wrap">
+    <div><p style="color:var(--ink);font:700 18px var(--hd);margin-bottom:4px">5G NR Beamforming</p><p>Beam steering, beam management and CRB-based angle estimation.</p></div>
+    <nav aria-label="Footer"><a href="#top">Back to top</a><a href="#lab">Array lab</a><a href="#manage">Beam management</a><a href="#crb">Angle accuracy</a></nav>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const env = (s, a, b, f = 0.35) => smooth(a, a + f, s) * (1 - smooth(b - f, b, s));
+
+/* array factor of a uniform linear array (normalised, 0..1); d in wavelengths */
+function af(N, d, th, th0) {
+  const psi = 2 * Math.PI * d * (Math.sin(th) - Math.sin(th0));
+  const den = Math.sin(psi / 2);
+  if (Math.abs(den) < 1e-9) return 1;
+  return Math.abs(Math.sin(N * psi / 2) / (N * den));
+}
+const db = a => 20 * Math.log10(Math.max(a, 1e-6));
+
+/* ---------------- header progress + story progress ---------------- */
+const story = $('#story'), prog = $('#prog');
+function storyP() {
+  const r = story.getBoundingClientRect();
+  const span = r.height - innerHeight;
+  return clamp(-r.top / span, 0, 1);
+}
+function onScroll() {
+  const h = document.documentElement.scrollHeight - innerHeight;
+  prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
+}
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+/* ---------------- 3D story ---------------- */
+const canvas = $('#gl'), tagsBox = $('#tags'), sweepState = $('#sweepState');
+let has3D = false;
+function webgl() { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); } catch (e) { return false; } }
+
+if (window.THREE && webgl()) {
+  try { init3D(); has3D = true; } catch (e) { console.error(e); document.body.classList.add('no3d'); }
+} else document.body.classList.add('no3d');
+
+function init3D() {
+  const T = THREE;
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  const scene = new T.Scene();
+  scene.background = new T.Color(0x050a14);
+  scene.fog = new T.FogExp2(0x0a1630, 0.0019);
+  const cam = new T.PerspectiveCamera(48, 1, 0.5, 2500);
+
+  scene.add(new T.HemisphereLight(0x8fb8ff, 0x0a1020, 0.85));
+  const sun = new T.DirectionalLight(0xa8c8ff, 0.55); sun.position.set(120, 220, 80); scene.add(sun);
+
+  /* sky dome with a city glow on the horizon, and stars */
+  const sky = new T.Mesh(new T.SphereGeometry(1400, 32, 16), new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 top = vec3(0.01, 0.02, 0.05); vec3 hor = vec3(0.06, 0.14, 0.30); vec3 c = mix(hor, top, smoothstep(-0.02, 0.5, h)); c += vec3(1.0, 0.55, 0.2) * 0.09 * exp(-abs(h) * 16.0); gl_FragColor = vec4(c, 1.0); }'
+  }));
+  scene.add(sky);
+  {
+    const n = 900, pos = new Float32Array(n * 3);
+    let sd = 3; const r2 = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < n; k++) { const a = r2() * Math.PI * 2, e = 0.08 + r2() * 1.4; pos[k * 3] = Math.cos(a) * Math.cos(e) * 1300; pos[k * 3 + 1] = Math.sin(e) * 1300; pos[k * 3 + 2] = Math.sin(a) * Math.cos(e) * 1300; }
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(pos, 3));
+    scene.add(new T.Points(sg, new T.PointsMaterial({ color: 0xbcd6ff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })));
+  }
+
+  /* streets: one tiled texture, roads on the cell edges (x, z = 8 + 16k) */
+  const CELL = 16, ROAD = 4.6, WALK = 1.1;
+  const rc = document.createElement('canvas'); rc.width = rc.height = 256;
+  const rg = rc.getContext('2d'), px = 256 / CELL, rw = ROAD / 2 * px, ww = WALK * px;
+  rg.fillStyle = '#0d1627'; rg.fillRect(0, 0, 256, 256);
+  rg.fillStyle = '#243247';
+  [[0, 0, rw + ww, 256], [256 - rw - ww, 0, rw + ww, 256], [0, 0, 256, rw + ww], [0, 256 - rw - ww, 256, rw + ww]].forEach(r => rg.fillRect(...r));
+  rg.fillStyle = '#080c15';
+  [[0, 0, rw, 256], [256 - rw, 0, rw, 256], [0, 0, 256, rw], [0, 256 - rw, 256, rw]].forEach(r => rg.fillRect(...r));
+  rg.fillStyle = '#d8b25a';
+  for (let y = rw + ww + 8; y < 256 - rw - ww - 12; y += 26) { rg.fillRect(0, y, 2, 12); rg.fillRect(254, y, 2, 12); rg.fillRect(y, 0, 12, 2); rg.fillRect(y, 254, 12, 2); }
+  rg.fillStyle = '#cfd8e6';
+  for (let k = 0; k < rw * 2 - 2; k += 5) {
+    rg.fillRect(k > rw ? 256 - (k - rw) - 3 : k, rw + ww + 1, 3, 9); rg.fillRect(rw + ww + 1, k > rw ? 256 - (k - rw) - 3 : k, 9, 3);
+  }
+  const rtex = new T.CanvasTexture(rc); rtex.wrapS = rtex.wrapT = T.RepeatWrapping; rtex.repeat.set(41, 41);
+  rtex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const far = new T.Mesh(new T.PlaneGeometry(4000, 4000), new T.MeshStandardMaterial({ color: 0x060c18, roughness: 1 }));
+  far.rotation.x = -Math.PI / 2; far.position.y = -0.05; scene.add(far);
+  const ground = new T.Mesh(new T.PlaneGeometry(656, 656), new T.MeshStandardMaterial({ map: rtex, roughness: 0.9, metalness: 0.1 }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+
+  /* facade textures: five building styles, mapped in world space so windows keep their size */
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function facade(kind) {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+    const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 128, 256);
+    for (let f = 0; f < 8; f++) {
+      const y = f * 32;
+      if (kind === 0) for (let k = 0; k < 8; k++) { const r = rnd(); if (r < 0.5) { x.fillStyle = r < 0.16 ? '#ffd08a' : r < 0.36 ? '#9fdcff' : '#2d5d9c'; x.fillRect(k * 16 + 3, y + 7, 10, 18); } }
+      if (kind === 1) { const r = rnd(); x.fillStyle = r < 0.35 ? '#5fd2ff' : r < 0.55 ? '#2a6fb0' : '#0b2342'; x.fillRect(0, y + 3, 128, 26); x.fillStyle = '#000'; for (let k = 0; k < 128; k += 11) x.fillRect(k, y, 1.5, 32); }
+      if (kind === 2) for (let k = 0; k < 8; k++) { const r = rnd(); x.fillStyle = r < 0.28 ? '#ffc061' : r < 0.36 ? '#ff8f4a' : '#1c1a22'; x.fillRect(k * 16 + 4, y + 9, 8, 12); x.fillStyle = '#20263a'; x.fillRect(k * 16 + 1, y + 24, 14, 2); }
+      if (kind === 3) for (let k = 0; k < 8; k++) { if (rnd() < 0.55) { x.fillStyle = rnd() < 0.5 ? '#3ff0e0' : '#2aa5c8'; x.fillRect(k * 16 + 6, y + 2, 4, 28); } }
+      if (kind === 4) { if (rnd() < 0.22) { x.fillStyle = '#4a8be0'; x.fillRect(0, y + 10, 128, 10); } else for (let k = 0; k < 8; k++) if (rnd() < 0.12) { x.fillStyle = '#ffe2a8'; x.fillRect(k * 16 + 4, y + 10, 8, 12); } }
+    }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+  }
+  function wallMat(base, kind, rough, metal) {
+    const m = new T.MeshStandardMaterial({ color: base, roughness: rough, metalness: metal, emissive: 0xffffff, emissiveMap: facade(kind), emissiveIntensity: 1.05 });
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = 'varying vec3 vWP; varying vec3 vWN; varying vec2 vOff;\n' + sh.vertexShader.replace('#include <begin_vertex>', [
+        '#include <begin_vertex>',
+        'vec4 wp4 = vec4(transformed, 1.0); vec3 wn = objectNormal; vOff = vec2(0.0);',
+        '#ifdef USE_INSTANCING',
+        'wp4 = instanceMatrix * wp4; wn = mat3(instanceMatrix) * wn; vOff = instanceMatrix[3].xz;',
+        '#endif',
+        'wp4 = modelMatrix * wp4; vWP = wp4.xyz; vWN = normalize(mat3(modelMatrix) * wn);'].join('\n'));
+      sh.fragmentShader = 'varying vec3 vWP; varying vec3 vWN; varying vec2 vOff;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', [
+        'float side = abs(vWN.x) > abs(vWN.z) ? vWP.z : vWP.x;',
+        'if (abs(vWN.x) > 0.25 && abs(vWN.z) > 0.25) side = vWP.x + vWP.z;',
+        'vec2 wuv = vec2(side / 16.0 + vOff.x * 0.137 + vOff.y * 0.071, vWP.y / 32.0 + vOff.y * 0.093 + vOff.x * 0.051);',
+        'vec3 ec = texture2D(emissiveMap, wuv).rgb;',
+        'float wall = 1.0 - step(0.6, abs(vWN.y));',
+        'totalEmissiveRadiance *= ec * wall;'].join('\n'));
+    };
+    m.customProgramCacheKey = () => 'facade-v1';
+    return m;
+  }
+  const mats = [wallMat(0x1a2a45, 0, 0.8, 0.15), wallMat(0x0f2440, 1, 0.25, 0.65), wallMat(0x2a2432, 2, 0.9, 0.05), wallMat(0x12303a, 3, 0.4, 0.4), wallMat(0x0d1729, 4, 0.5, 0.5)];
+  const bMat = mats[0];
+
+  /* building shapes */
+  const boxGeo = new T.BoxGeometry(1, 1, 1); boxGeo.translate(0, 0.5, 0);
+  const cylGeo = new T.CylinderGeometry(0.5, 0.5, 1, 24); cylGeo.translate(0, 0.5, 0);
+  const hexGeo = new T.CylinderGeometry(0.5, 0.5, 1, 6); hexGeo.translate(0, 0.5, 0);
+  const coneGeo = new T.ConeGeometry(0.5, 1, 8); coneGeo.translate(0, 0.5, 0);
+  const geos = { box: boxGeo, cyl: cylGeo, hex: hexGeo };
+  const lists = {}; ['box', 'cyl', 'hex'].forEach(g => lists[g] = mats.map(() => []));
+  const roofs = [], spires = [], redLights = [];
+  const col = new T.Color();
+  function add(g, mi, x, y, z, w, h, d, tint) { lists[g][mi].push([x, y, z, w, h, d, tint]); return y + h; }
+  function roofKit(x, y, z, w, d) {
+    const n = 1 + Math.floor(rnd() * 3);
+    for (let k = 0; k < n; k++) roofs.push([x + (rnd() - .5) * w * 0.6, y, z + (rnd() - .5) * d * 0.6, 0.8 + rnd() * 1.6, 0.6 + rnd() * 1.4, 0.8 + rnd() * 1.6]);
+  }
+  const reserved = [[0, 0], [-96, 64], [64, -112], [-48, -128]];
+  for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) {
+    const x = i * CELL, z = j * CELL, dist = Math.hypot(x, z);
+    if (dist > 236 || reserved.some(r => r[0] === x && r[1] === z)) continue;
+    const fall = 1 - dist / 320, kind = rnd(), mi = Math.floor(rnd() * 5);
+    const tint = col.setHSL(0.58 + (rnd() - .5) * 0.12, 0.25 + rnd() * 0.2, 0.55 + rnd() * 0.45).getHex();
+    let H = 6 + Math.pow(rnd(), 2) * 74 * fall + rnd() * 5;
+    if (dist < 72) H = Math.min(H, 12 + dist * 0.22);                 // keep the base station the tallest nearby
+    if (x > -8 && x < 100 && Math.abs(z) < 60) H = Math.min(H, 9 + rnd() * 5);   // open corridor toward the user's street
+    const fw = 6.5 + rnd() * 2.9, fd = 6.5 + rnd() * 2.9;
+    let top = 0, tw = fw, td = fd;
+    if (kind < 0.30) { top = add('box', mi, x, 0, z, fw, H, fd, tint); }
+    else if (kind < 0.46) {
+      let y = add('box', mi, x, 0, z, fw, H * 0.55, fd, tint);
+      tw = fw * 0.74; td = fd * 0.74; y = add('box', mi, x, y, z, tw, H * 0.3, td, tint);
+      tw *= 0.68; td *= 0.68; top = add('box', mi, x, y, z, tw, H * 0.18, td, tint);
+    }
+    else if (kind < 0.58) { tw = td = Math.min(fw, fd); top = add('cyl', mi, x, 0, z, tw, H * 1.08, td, tint); }
+    else if (kind < 0.66) { tw = td = Math.min(fw, fd); top = add('hex', mi, x, 0, z, tw, H, td, tint); }
+    else if (kind < 0.85) {
+      const lh = 4 + rnd() * 8; top = add('box', mi, x, 0, z, 9.6, lh, 9.6, tint);
+      if (rnd() < 0.4) { tw = td = 5; top = add('box', (mi + 1) % 5, x + 1.5, top, z - 1.5, 5, 6 + rnd() * 14, 5, tint); }
+      else { tw = td = 9.6; }
+    }
+    else {
+      add('box', mi, x - 2.45, 0, z, 4.4, H, fd, tint); tw = 4.4; td = fd;
+      top = add('box', (mi + 2) % 5, x + 2.45, 0, z, 4.4, H * 0.68, fd, tint);
+    }
+    roofKit(x, top, z, tw, td);
+    if (top > 46 && rnd() < 0.55) { const sh = 5 + rnd() * 9; spires.push([x, top, z, 0.7, sh]); redLights.push([x, top + sh, z]); }
+  }
+  const m4 = new T.Matrix4(), q0 = new T.Quaternion(), v = new T.Vector3(), sc = new T.Vector3();
+  Object.keys(lists).forEach(g => lists[g].forEach((arr, mi) => {
+    if (!arr.length) return;
+    const im = new T.InstancedMesh(geos[g], mats[mi], arr.length);
+    arr.forEach((b, k) => { m4.compose(v.set(b[0], b[1], b[2]), q0, sc.set(b[3], b[4], b[5])); im.setMatrixAt(k, m4); im.setColorAt(k, col.setHex(b[6])); });
+    im.instanceColor.needsUpdate = true; scene.add(im);
+  }));
+  const roofMat = new T.MeshStandardMaterial({ color: 0x3a4a62, roughness: 0.6, metalness: 0.5 });
+  const roofIM = new T.InstancedMesh(boxGeo, roofMat, roofs.length);
+  roofs.forEach((b, k) => { m4.compose(v.set(b[0], b[1], b[2]), q0, sc.set(b[3], b[4], b[5])); roofIM.setMatrixAt(k, m4); });
+  scene.add(roofIM);
+  const spIM = new T.InstancedMesh(coneGeo, new T.MeshStandardMaterial({ color: 0xa8b8d0, roughness: 0.3, metalness: 0.8 }), Math.max(1, spires.length));
+  spires.forEach((b, k) => { m4.compose(v.set(b[0], b[1], b[2]), q0, sc.set(b[3], b[4], b[3])); spIM.setMatrixAt(k, m4); });
+  spIM.count = spires.length; scene.add(spIM);
+  const dotGeo = new T.SphereGeometry(0.35, 8, 6);
+  const rlIM = new T.InstancedMesh(dotGeo, new T.MeshBasicMaterial({ color: 0xff3b3b }), Math.max(1, redLights.length));
+  redLights.forEach((b, k) => { m4.compose(v.set(b[0], b[1], b[2]), q0, sc.set(1, 1, 1)); rlIM.setMatrixAt(k, m4); });
+  rlIM.count = redLights.length; scene.add(rlIM);
+
+  /* street lights with warm pools of light */
+  const lamps = [];
+  for (let a = -14; a <= 13; a++) for (let b = -14; b <= 13; b++) {
+    const x = 8 + a * CELL, z = 8 + b * CELL;
+    if (Math.hypot(x, z) > 228) continue;
+    lamps.push([x + 3.0, z + 3.0], [x - 3.0, z - 3.0]);
+  }
+  const poleGeo = new T.CylinderGeometry(0.09, 0.12, 5, 6); poleGeo.translate(0, 2.5, 0);
+  const poleIM = new T.InstancedMesh(poleGeo, new T.MeshStandardMaterial({ color: 0x2a3446, roughness: 0.6, metalness: 0.6 }), lamps.length);
+  const bulbIM = new T.InstancedMesh(dotGeo, new T.MeshBasicMaterial({ color: 0xffd9a0 }), lamps.length);
+  const pc = document.createElement('canvas'); pc.width = pc.height = 64;
+  const pg2 = pc.getContext('2d'), grd = pg2.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255,190,110,0.55)'); grd.addColorStop(1, 'rgba(255,190,110,0)'); pg2.fillStyle = grd; pg2.fillRect(0, 0, 64, 64);
+  const poolGeo = new T.PlaneGeometry(1, 1); poolGeo.rotateX(-Math.PI / 2);
+  const poolIM = new T.InstancedMesh(poolGeo, new T.MeshBasicMaterial({ map: new T.CanvasTexture(pc), transparent: true, depthWrite: false, blending: T.AdditiveBlending }), lamps.length);
+  lamps.forEach((l, k) => {
+    m4.compose(v.set(l[0], 0, l[1]), q0, sc.set(1, 1, 1)); poleIM.setMatrixAt(k, m4);
+    m4.compose(v.set(l[0], 5.05, l[1]), q0, sc.set(0.7, 0.7, 0.7)); bulbIM.setMatrixAt(k, m4);
+    m4.compose(v.set(l[0], 0.06, l[1]), q0, sc.set(9, 1, 9)); poolIM.setMatrixAt(k, m4);
+  });
+  scene.add(poleIM, bulbIM, poolIM);
+
+  /* traffic: cars drive in their lane, head and tail lights on */
+  const cars = [];
+  for (let k = 0; k < 56; k++) {
+    const alongX = rnd() < 0.5, line = 8 + (Math.floor(rnd() * 22) - 11) * CELL, dir = rnd() < 0.5 ? 1 : -1;
+    cars.push({ alongX, line: line + dir * 1.15 * (alongX ? -1 : 1), dir, sp: 9 + rnd() * 9, off: rnd() * 440, c: [0xd7dde8, 0x1d2433, 0x9b1c2c, 0x2e5d9e, 0xc9c2b2, 0x3c4048][Math.floor(rnd() * 6)] });
+  }
+  const carIM = new T.InstancedMesh(boxGeo, new T.MeshStandardMaterial({ roughness: 0.35, metalness: 0.6 }), cars.length);
+  const cabIM = new T.InstancedMesh(boxGeo, new T.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.15, metalness: 0.8 }), cars.length);
+  const headIM = new T.InstancedMesh(dotGeo, new T.MeshBasicMaterial({ color: 0xfff4d6 }), cars.length * 2);
+  const tailIM = new T.InstancedMesh(dotGeo, new T.MeshBasicMaterial({ color: 0xff2a2a }), cars.length * 2);
+  cars.forEach((c, k) => carIM.setColorAt(k, col.setHex(c.c)));
+  carIM.instanceColor.needsUpdate = true;
+  [carIM, cabIM, headIM, tailIM].forEach(m => { m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); });
+  const qy = new T.Quaternion(), yAx = new T.Vector3(0, 1, 0), fwd = new T.Vector3(), sideV = new T.Vector3(), cpos = new T.Vector3();
+  function moveCars(t) {
+    cars.forEach((c, k) => {
+      const p = ((c.off + c.dir * c.sp * t) % 440 + 440) % 440 - 220;
+      if (c.alongX) { cpos.set(p, 0, c.line); fwd.set(c.dir, 0, 0); } else { cpos.set(c.line, 0, p); fwd.set(0, 0, c.dir); }
+      qy.setFromAxisAngle(yAx, Math.atan2(fwd.x, fwd.z));
+      sideV.set(fwd.z, 0, -fwd.x);
+      m4.compose(v.copy(cpos).setY(0.25), qy, sc.set(1.8, 1.0, 4.2)); carIM.setMatrixAt(k, m4);
+      m4.compose(v.copy(cpos).setY(1.2).addScaledVector(fwd, -0.3), qy, sc.set(1.5, 0.6, 2.1)); cabIM.setMatrixAt(k, m4);
+      for (let s2 = 0; s2 < 2; s2++) {
+        const o = s2 ? 0.6 : -0.6;
+        m4.compose(v.copy(cpos).setY(0.75).addScaledVector(fwd, 2.12).addScaledVector(sideV, o), q0, sc.set(0.55, 0.4, 0.4)); headIM.setMatrixAt(k * 2 + s2, m4);
+        m4.compose(v.copy(cpos).setY(0.8).addScaledVector(fwd, -2.12).addScaledVector(sideV, o), q0, sc.set(0.5, 0.35, 0.35)); tailIM.setMatrixAt(k * 2 + s2, m4);
+      }
+    });
+    carIM.instanceMatrix.needsUpdate = cabIM.instanceMatrix.needsUpdate = headIM.instanceMatrix.needsUpdate = tailIM.instanceMatrix.needsUpdate = true;
+  }
+
+  /* host building + base station */
+  const host = new T.Mesh(boxGeo, bMat); host.scale.set(16, 40, 16); scene.add(host);
+  const metal = new T.MeshStandardMaterial({ color: 0x9fb2cc, roughness: 0.4, metalness: 0.7 });
+  const dark = new T.MeshStandardMaterial({ color: 0x15223a, roughness: 0.6, metalness: 0.3 });
+  const tower = new T.Group(); tower.position.set(0, 40, 0); scene.add(tower);
+  const mast = new T.Mesh(new T.CylinderGeometry(0.22, 0.35, 15, 12), metal); mast.position.y = 7.5; tower.add(mast);
+  for (let k = 0; k < 3; k++) {
+    const a = k * 2 * Math.PI / 3;
+    const arm = new T.Mesh(new T.BoxGeometry(1.4, 0.12, 0.12), metal); arm.position.set(Math.cos(a) * 0.7, 10, -Math.sin(a) * 0.7); arm.rotation.y = a; tower.add(arm);
+    const pan = new T.Mesh(new T.BoxGeometry(0.45, 2.4, 3.6), k === 0 ? dark : metal);
+    pan.position.set(Math.cos(a) * 1.45, 10, -Math.sin(a) * 1.45); pan.rotation.y = a; tower.add(pan);
+  }
+  const cab = new T.Mesh(new T.BoxGeometry(3, 2, 2), metal); cab.position.set(-4, 1, 3); tower.add(cab);
+  const beacon = new T.Mesh(new T.SphereGeometry(0.28, 12, 8), new T.MeshBasicMaterial({ color: 0xff4040 })); beacon.position.y = 15.2; tower.add(beacon);
+  /* 8 x 4 element grid on the front panel (faces +x) */
+  const O = new T.Vector3(1.72, 50, 0);            // array centre in world space
+  const elMat = new T.MeshBasicMaterial({ color: 0x33d9ff });
+  const elems = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
+    const e = new T.Mesh(new T.BoxGeometry(0.05, 0.38, 0.32), elMat.clone());
+    e.position.set(O.x, O.y - 0.84 + r * 0.56, -1.54 + c * 0.44); scene.add(e); elems.push({ m: e, c, r });
+  }
+
+  /* neighbouring cells (interference) */
+  const neigh = [new T.Vector3(-96, 0, 64), new T.Vector3(64, 0, -112), new T.Vector3(-48, 0, -128)];
+  neigh.forEach(p => {
+    const hb = new T.Mesh(boxGeo, bMat); hb.scale.set(12, 34, 12); hb.position.copy(p); scene.add(hb);
+    const ms = new T.Mesh(new T.CylinderGeometry(0.2, 0.3, 10, 8), metal); ms.position.set(p.x, 39, p.z); scene.add(ms);
+    p.y = 43;
+  });
+
+  /* materials for light effects */
+  const glow = c => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+  const ringGeo = new T.RingGeometry(0.965, 1, 128); ringGeo.rotateX(-Math.PI / 2);
+  const sphGeo = new T.SphereGeometry(1, 40, 20);
+
+  /* omni waves from the main site and the neighbours */
+  const omni = [];
+  for (let k = 0; k < 6; k++) { const m = new T.Mesh(ringGeo, glow(0x33d9ff)); m.position.copy(O); scene.add(m); omni.push(m); }
+  const shells = [];
+  for (let k = 0; k < 3; k++) { const m = new T.Mesh(sphGeo, glow(0x33d9ff)); m.position.copy(O); scene.add(m); shells.push(m); }
+  const nRings = [];
+  neigh.forEach(p => { for (let k = 0; k < 4; k++) { const m = new T.Mesh(ringGeo, glow(0xa98bff)); m.position.copy(p); scene.add(m); nRings.push(m); } });
+
+  /* wavefronts from the middle row of elements */
+  const wf = [];
+  elems.filter(e => e.r === 1).forEach(e => {
+    for (let k = 0; k < 4; k++) { const m = new T.Mesh(ringGeo, glow(0x33d9ff)); m.position.copy(e.m.position); m.position.x += 0.05; scene.add(m); wf.push({ m, z: e.m.position.z, k }); }
+  });
+
+  /* beam profiles from the array factor (planar array => pencil beam) */
+  function lobeGeo(N, dbRange, from, to, width) {
+    const pts = [];
+    const th1 = Math.asin(from / N * 2) || 0, th2 = Math.asin(Math.min(1, to / N * 2));
+    const steps = 48;
+    pts.push(new T.Vector2(0, from ? 0 : 0));
+    for (let i = 0; i <= steps; i++) {
+      const th = th2 - (th2 - th1) * i / steps;
+      let a = af(N, 0.5, th, 0);
+      a = dbRange ? Math.max(0, 1 + db(a) / dbRange) : a;
+      pts.push(new T.Vector2(a * Math.sin(th) * width, a * Math.cos(th)));
+    }
+    if (from) pts.push(new T.Vector2(0, 0));
+    return new T.LatheGeometry(pts, 64);
+  }
+  // main lobe region: |sin θ| < 2/N ; first side lobe between 2/N and 3/N, second between 3/N and 4/N
+  const mainGeo = lobeGeo(16, 30, 0, 1, 1.25);
+  const coreGeo = lobeGeo(16, 0, 0, 1, 1.6);
+  const side1Geo = lobeGeo(16, 30, 1, 1.5, 1.25);
+  const side2Geo = lobeGeo(16, 30, 1.5, 2, 1.25);
+  const beam = new T.Group(); beam.position.copy(O); scene.add(beam);
+  const mainM = new T.Mesh(mainGeo, glow(0x33d9ff)), coreM = new T.Mesh(coreGeo, glow(0xbff3ff));
+  const s1M = new T.Mesh(side1Geo, glow(0xa98bff)), s2M = new T.Mesh(side2Geo, glow(0xa98bff));
+  beam.add(mainM, coreM, s1M, s2M);
+
+  const sweep = [];
+  for (let k = 0; k < 7; k++) { const gq = new T.Group(); gq.position.copy(O); const m = new T.Mesh(coreGeo, glow(0x4f8bff)); gq.add(m); scene.add(gq); sweep.push({ g: gq, m }); }
+
+  /* data particles along the beam */
+  const parts = [], pGeo = new T.SphereGeometry(0.32, 8, 6);
+  for (let k = 0; k < 28; k++) { const m = new T.Mesh(pGeo, glow(0xffffff)); scene.add(m); parts.push(m); }
+
+  /* the user: a walking person holding a phone, with a detection ring */
+  const user = new T.Group(); scene.add(user);
+  const person = new T.Group(); person.scale.setScalar(2.4); user.add(person);
+  const skinM = new T.MeshStandardMaterial({ color: 0xc8936e, roughness: 0.7 });
+  const jacketM = new T.MeshStandardMaterial({ color: 0x2c5aa0, roughness: 0.6 });
+  const pantsM = new T.MeshStandardMaterial({ color: 0x1b2232, roughness: 0.8 });
+  const shoeM = new T.MeshStandardMaterial({ color: 0xe6e9ef, roughness: 0.5 });
+  const hairM = new T.MeshStandardMaterial({ color: 0x1a120d, roughness: 0.9 });
+  const torso = new T.Mesh(new T.CylinderGeometry(0.21, 0.17, 0.6, 12), jacketM); torso.position.y = 1.27; person.add(torso);
+  const hipsM = new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.16, 12), pantsM); hipsM.position.y = 0.95; person.add(hipsM);
+  const neck = new T.Mesh(new T.CylinderGeometry(0.05, 0.06, 0.1, 8), skinM); neck.position.y = 1.62; person.add(neck);
+  const head = new T.Mesh(new T.SphereGeometry(0.125, 16, 12), skinM); head.position.y = 1.76; head.scale.set(1, 1.12, 1); person.add(head);
+  const hair = new T.Mesh(new T.SphereGeometry(0.13, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), hairM); hair.position.set(0, 1.79, -0.01); person.add(hair);
+  function limb(r1, r2, len, mat) { const g2 = new T.Group(); const m = new T.Mesh(new T.CylinderGeometry(r1, r2, len, 10), mat); m.position.y = -len / 2; g2.add(m); return g2; }
+  const legL = limb(0.075, 0.06, 0.88, pantsM), legR = limb(0.075, 0.06, 0.88, pantsM);
+  legL.position.set(-0.09, 0.95, 0); legR.position.set(0.09, 0.95, 0); person.add(legL, legR);
+  [legL, legR].forEach(l => { const sh = new T.Mesh(new T.BoxGeometry(0.11, 0.07, 0.24), shoeM); sh.position.set(0, -0.9, 0.05); l.add(sh); });
+  const armL = limb(0.055, 0.045, 0.6, jacketM); armL.position.set(-0.26, 1.52, 0); person.add(armL);
+  const handL = new T.Mesh(new T.SphereGeometry(0.045, 8, 6), skinM); handL.position.y = -0.62; armL.add(handL);
+  /* right arm bent, phone held up in front of the chest */
+  const armR = new T.Group(); armR.position.set(0.26, 1.52, 0); person.add(armR);
+  const upper = limb(0.055, 0.05, 0.32, jacketM); upper.rotation.x = -0.35; armR.add(upper);
+  const fore = limb(0.05, 0.045, 0.3, jacketM); fore.position.set(0, -0.3, 0.1); fore.rotation.x = -1.55; armR.add(fore);
+  const handR = new T.Mesh(new T.SphereGeometry(0.045, 8, 6), skinM); handR.position.set(-0.04, -0.29, 0.38); armR.add(handR);
+  const phone = new T.Group(); phone.position.set(-0.06, -0.24, 0.4); phone.rotation.x = -0.5; armR.add(phone);
+  phone.add(new T.Mesh(new T.BoxGeometry(0.085, 0.17, 0.014), new T.MeshStandardMaterial({ color: 0x14181f, roughness: 0.3, metalness: 0.7 })));
+  const screen = new T.Mesh(new T.PlaneGeometry(0.075, 0.155), new T.MeshBasicMaterial({ color: 0x7fe8ff })); screen.position.z = -0.008; screen.rotation.y = Math.PI; phone.add(screen);
+  const phoneGlow = new T.Mesh(new T.SphereGeometry(0.16, 12, 8), glow(0xff9a2e)); phone.add(phoneGlow);
+  const uRing = new T.Mesh(ringGeo, glow(0xff9a2e)); uRing.position.y = 0.12; user.add(uRing);
+  const uDisc = new T.Mesh(new T.CircleGeometry(1, 40), glow(0xff9a2e)); uDisc.rotation.x = -Math.PI / 2; uDisc.position.y = 0.1; uDisc.scale.setScalar(2.2); user.add(uDisc);
+  const USER_X = 69.2;   // west sidewalk of the street at x = 72
+  const uPv = new T.Vector3();
+  let face = 0, stride = 0, prevZ = 0;
+
+  /* HTML labels pinned to 3D points */
+  const tagDefs = [
+    { id: 'gnb', text: 'Base station (gNB)', c: '#33d9ff' },
+    { id: 'int', text: 'Neighbouring cell: interference', c: '#a98bff' },
+    { id: 'main', text: 'Main lobe', c: '#33d9ff' },
+    { id: 'side', text: 'Side lobes', c: '#a98bff' },
+    { id: 'user', text: 'User with phone: tracked', c: '#ff9a2e' },
+    { id: 'best', text: 'Best beam selected', c: '#ff9a2e' }
+  ];
+  tagsBox.innerHTML = tagDefs.map(t => `<div class="tag" id="tag-${t.id}" style="--c:${t.c}"><i></i>${t.text}</div>`).join('');
+  const tagEl = {}; tagDefs.forEach(t => tagEl[t.id] = document.getElementById('tag-' + t.id));
+  const pv = new T.Vector3();
+  function pin(id, p, show) {
+    const el = tagEl[id]; pv.copy(p).project(cam);
+    const ok = show > 0.05 && pv.z < 1 && Math.abs(pv.x) < 1.05 && Math.abs(pv.y) < 1.05;
+    el.style.opacity = ok ? Math.min(1, show).toFixed(2) : 0;
+    if (ok) el.style.transform = `translate(${(pv.x * .5 + .5) * W}px,${(-pv.y * .5 + .5) * H}px) translate(-50%,-130%)`;
+  }
+
+  /* camera path, keyed by story position s (0..7) */
+  const K = [
+    [0.0, [165, 128, 210], [0, 28, 0]],
+    [0.9, [150, 120, 205], [0, 30, 0]],
+    [1.8, [70, 72, 92], [0, 46, 0]],
+    [2.5, [120, 125, 150], [0, 40, 0]],
+    [3.3, [9, 51.4, 8], [1.7, 50, 0]],
+    [4.2, [-24, 60, 40], [18, 47, 0]],
+    [5.0, [-38, 82, 74], [60, 16, 0]],
+    [5.55, [76, 8, 46], [68, 6, 0]],
+    [6.1, [140, 58, 96], [50, 22, 0]],
+    [7.0, [70, 150, 170], [50, 12, 0]]
+  ].map(k => [k[0], new T.Vector3(...k[1]), new T.Vector3(...k[2])]);
+  const cp = new T.Vector3(), ct = new T.Vector3();
+  function camAt(s) {
+    let i = 0; while (i < K.length - 2 && s > K[i + 1][0]) i++;
+    const a = K[i], b = K[i + 1], t = smooth(a[0], b[0], s);
+    cp.lerpVectors(a[1], b[1], t); ct.lerpVectors(a[2], b[2], t);
+  }
+
+  let W = 1, H = 1;
+  function resize() {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    renderer.setSize(W, H, false); cam.aspect = W / H;
+    cam.fov = W < 700 ? 62 : 48; cam.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+
+  let visible = true;
+  const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) loop(); }, { rootMargin: '100px' });
+  io.observe(story);
+
+  const Y = new T.Vector3(0, 1, 0), dir = new T.Vector3(), tgt = new T.Vector3(), tmp = new T.Vector3(), up = new T.Vector3();
+  let sS = 0, last = performance.now(), clock = 0, running = false;
+  const best = 3;
+
+  function aim(group, d) { group.quaternion.setFromUnitVectors(Y, d); }
+  function ageOf(t, period, k, n) { let a = (t / period + k / n) % 1; return a < 0 ? a + 1 : a; }
+
+  function frame(now) {
+    running = false;
+    if (!visible) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    clock += reduce ? 0 : dt;
+    const target = storyP() * 7;
+    sS += (target - sS) * (reduce ? 1 : Math.min(1, dt * 4));
+    const s = sS, t = clock;
+
+    camAt(s);
+    /* street-level shot follows the walking user */
+    const fw2 = env(s, 5.15, 6.05, 0.4), fz = Math.sin(t * 0.3) * 28;
+    if (fw2 > 0) {
+      cp.lerp(tmp.set(USER_X + 5.4, 6.8, fz - 17), fw2);
+      ct.lerp(tmp.set(USER_X + 2.2, 6.4, fz + 4), fw2);
+    }
+    cam.position.copy(cp); cam.position.x += Math.sin(t * 0.2) * 2; cam.position.y += Math.sin(t * 0.27) * 1.2;
+    cam.lookAt(ct);
+
+    /* phases */
+    const kOmni = env(s, 1.9, 3.15), kWave = env(s, 2.95, 4.35), kMain = smooth(3.55, 4.05, s) * (1 - smooth(6.05, 6.4, s));
+    const kSide = env(s, 3.95, 5.15), kUser = smooth(4.7, 5.15, s), kTrack = smooth(4.9, 5.3, s), kSweep = smooth(5.95, 6.25, s);
+
+    /* omni rings */
+    omni.forEach((m, k) => { const a = ageOf(t, 4.5, k, omni.length); m.scale.setScalar(4 + a * 150); m.material.opacity = (1 - a) * 0.7 * kOmni; });
+    shells.forEach((m, k) => { const a = ageOf(t, 4.5, k, shells.length); m.scale.setScalar(3 + a * 120); m.material.opacity = (1 - a) * 0.07 * kOmni; });
+    nRings.forEach((m, k) => { const a = ageOf(t + k * 0.37, 4, k % 4, 4); m.scale.setScalar(3 + a * 110); m.material.opacity = (1 - a) * 0.55 * kOmni; });
+
+    /* element wavefronts: each element fires with its own delay (broadside here) */
+    wf.forEach(w => { const a = ageOf(t, 2.4, w.k, 4); w.m.scale.setScalar(0.3 + a * 10); w.m.material.opacity = (1 - a) * 0.45 * kWave; });
+
+    moveCars(t);
+
+    /* the user walks along the sidewalk, turning at each end */
+    const uz = Math.sin(t * 0.3) * 28, vz = (uz - prevZ) / Math.max(dt, 1e-3); prevZ = uz;
+    user.position.set(USER_X, 0, uz);
+    user.visible = kUser > 0.01;
+    const goal = vz >= 0 ? 0 : Math.PI;
+    face += (goal - face) * Math.min(1, dt * 5);
+    person.rotation.y = face;
+    stride += Math.abs(vz) * dt * 1.25;
+    const sw = Math.sin(stride) * Math.min(1, Math.abs(vz) / 3);
+    legL.rotation.x = sw * 0.55; legR.rotation.x = -sw * 0.55; armL.rotation.x = -sw * 0.45;
+    person.position.y = Math.abs(Math.cos(stride)) * 0.05;
+    const ring = (t * 1.2) % 1;
+    uRing.scale.setScalar(1.5 + ring * 6); uRing.material.opacity = 0.9 * kUser * (1 - ring);
+    uDisc.material.opacity = 0.22 * kUser;
+    phoneGlow.material.opacity = kTrack * (0.35 + 0.25 * Math.sin(t * 8));
+    user.updateMatrixWorld(true);
+    phone.getWorldPosition(uPv);
+
+    /* main beam direction: broadside, then onto the user's phone */
+    const uP = uPv;
+    tgt.set(O.x + 60, O.y - 12, 0).lerp(uP, kTrack);
+    dir.subVectors(tgt, O); const L = dir.length(); dir.normalize();
+    aim(beam, dir);
+    const lenNow = 62 + (L * 1.02 - 62) * kTrack;
+    const grow = smooth(3.55, 4.3, s);
+    beam.scale.set(lenNow, lenNow * Math.max(0.001, grow), lenNow);
+    const pulse = 0.85 + 0.15 * Math.sin(t * 4);
+    mainM.material.opacity = 0.22 * kMain * pulse; coreM.material.opacity = 0.16 * kMain;
+    const lockC = kTrack > 0.5 ? 0xff9a2e : 0x33d9ff;
+    coreM.material.color.setHex(kTrack > 0.5 ? 0xffc07a : 0x7fe8ff); mainM.material.color.setHex(lockC);
+    s1M.material.opacity = 0.2 * kSide; s2M.material.opacity = 0.14 * kSide;
+
+    /* phase glow on the elements follows the steering direction */
+    const az = Math.atan2(dir.z, dir.x);
+    elems.forEach(e => {
+      const ph = 2 * Math.PI * 0.5 * (e.c - 3.5) * Math.sin(az);
+      const b = 0.55 + 0.45 * Math.sin(t * 6 - ph);
+      e.m.material.color.setRGB(0.2 * b, 0.85 * b, 1 * b);
+    });
+
+    /* particles riding the tracked beam */
+    parts.forEach((m, k) => {
+      const f = (t * 0.45 + k / parts.length) % 1;
+      m.position.lerpVectors(O, uP, f);
+      m.material.opacity = kTrack * (1 - kSweep * 0.7) * Math.sin(f * Math.PI) * 0.9;
+    });
+
+    /* beam sweep + selection */
+    const q = clamp((s - 6.05) / 0.75, 0, 1);
+    const userAz = Math.atan2(uP.z - O.z, uP.x - O.x);
+    const el = Math.atan2(uP.y - O.y, Math.hypot(uP.x - O.x, uP.z - O.z));
+    sweep.forEach((b, k) => {
+      const a = userAz + (k - best) * 10 * D2R;
+      up.set(Math.cos(el) * Math.cos(a), Math.sin(el), Math.cos(el) * Math.sin(a));
+      aim(b.g, up); b.g.scale.setScalar(L * 1.02);
+      const slot = k / 7 * 0.55;
+      let o = smooth(slot, slot + 0.05, q) * (1 - smooth(slot + 0.08, slot + 0.16, q)) * 0.55 + (q > slot ? 0.08 : 0);
+      if (k === best) { o = Math.max(o, smooth(0.62, 0.75, q) * 0.5); b.m.material.color.setHex(q > 0.62 ? 0xff9a2e : 0x4f8bff); }
+      else o *= (1 - smooth(0.62, 0.75, q));
+      b.m.material.opacity = o * kSweep;
+    });
+    if (sweepState) sweepState.textContent = s < 6.0 ? 'tracking the user' : q < 0.6 ? 'sweeping beams' : q < 0.7 ? 'measuring each beam' : 'best beam selected and reported';
+
+    beacon.material.color.setHex(Math.sin(t * 3) > 0 ? 0xff4040 : 0x400a0a);
+
+    /* labels */
+    pin('gnb', tmp.set(0, 57, 0), Math.min(1, 1 - smooth(2.8, 3.1, s) + smooth(5.0, 5.4, s) * 0.9));
+    pin('int', neigh[0], kOmni);
+    pin('main', tmp.copy(O).addScaledVector(dir, 40), env(s, 3.9, 4.95));
+    pin('side', tmp.copy(O).add(new T.Vector3(18, 8, -16)), env(s, 4.05, 4.95));
+    pin('user', tmp.set(USER_X, 6.2, uz), kUser * (1 - smooth(6.6, 6.9, s)));
+    pin('best', tmp.set(USER_X, 6.2, uz), smooth(6.6, 6.9, s));
+
+    renderer.render(scene, cam);
+    loop();
+  }
+  function loop() { if (!running && visible) { running = true; requestAnimationFrame(frame); } }
+  loop();
+  canvas.classList.add('on');
+}
+
+/* ---------------- array lab ---------------- */
+const polar = $('#polar'), nEl = $('#nEl'), steer = $('#steer'), dSeg = $('#dSeg');
+let dSp = 0.5;
+function drawPolar() {
+  const N = +nEl.value, th0 = +steer.value * D2R, d = dSp;
+  $('#nOut').textContent = N; $('#sOut').textContent = steer.value + '°';
+  const cx = 300, cy = 318, R = 290, RANGE = 40;
+  const rOf = a => Math.max(0, (db(a) + RANGE) / RANGE) * R;
+  let path = '', peaks = [];
+  const samp = [];
+  for (let i = 0; i <= 1800; i++) {
+    const th = (-90 + i * 0.1) * D2R, a = af(N, d, th, th0), r = rOf(a);
+    samp.push([th, a]);
+    path += (i ? 'L' : 'M') + (cx + r * Math.sin(th)).toFixed(1) + ' ' + (cy - r * Math.cos(th)).toFixed(1);
+  }
+  // metrics
+  const i0 = samp.reduce((b, s, i) => Math.abs(s[0] - th0) < Math.abs(samp[b][0] - th0) ? i : b, 0);
+  let lo = i0, hi = i0;
+  while (lo > 0 && samp[lo][1] ** 2 >= 0.5) lo--;
+  while (hi < samp.length - 1 && samp[hi][1] ** 2 >= 0.5) hi++;
+  const hp = (samp[hi][0] - samp[lo][0]) * R2D;
+  let nl = i0, nh = i0;
+  while (nl > 0 && samp[nl - 1][1] < samp[nl][1]) nl--;
+  while (nh < samp.length - 1 && samp[nh + 1][1] < samp[nh][1]) nh++;
+  let sll = -Infinity, grating = 0;
+  for (let i = 1; i < samp.length - 1; i++) {
+    if (i >= nl && i <= nh) continue;
+    const a = samp[i][1];
+    if (a >= samp[i - 1][1] && a >= samp[i + 1][1]) { if (a > 0.97) grating++; else sll = Math.max(sll, db(a)); }
+  }
+  // grid
+  let gridS = '';
+  [10, 20, 30].forEach(k => { const r = (RANGE - k) / RANGE * R; gridS += `<path d="M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#7aa6ff33"/><text x="${cx + 4}" y="${cy - r - 4}" fill="#9cb0d0" font-size="12">−${k} dB</text>`; });
+  gridS += `<path d="M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}" fill="none" stroke="#7aa6ff55"/>`;
+  [-60, -30, 0, 30, 60].forEach(a => { const x = cx + R * Math.sin(a * D2R), y = cy - R * Math.cos(a * D2R); gridS += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#7aa6ff22"/><text x="${(cx + (R - 26) * Math.sin(a * D2R)).toFixed(1)}" y="${(cy - (R - 26) * Math.cos(a * D2R) + 4).toFixed(1)}" fill="#9cb0d0" font-size="12" text-anchor="middle">${a}°</text>`; });
+  const sx = cx + (R + 0) * Math.sin(th0), sy = cy - R * Math.cos(th0);
+  let arr = '';
+  for (let n = 0; n < Math.min(N, 32); n++) { const w = 220 / Math.min(N, 32); arr += `<rect x="${(cx - 110 + n * w + w * 0.2).toFixed(1)}" y="${cy + 4}" width="${(w * 0.6).toFixed(1)}" height="8" rx="2" fill="#33d9ff"/>`; }
+  polar.innerHTML = gridS + `<path d="${path}Z" fill="#33d9ff2e" stroke="#33d9ff" stroke-width="2.2" stroke-linejoin="round"/>` +
+    `<line x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#ff9a2e" stroke-width="2" stroke-dasharray="6 6"/>` +
+    `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="7" fill="#ff9a2e"/>` + arr;
+  $('#gain').textContent = (10 * Math.log10(N)).toFixed(1) + ' dB';
+  $('#hpbw').textContent = hp.toFixed(1) + '°';
+  $('#sll').textContent = isFinite(sll) ? sll.toFixed(1).replace('-', '−') + ' dB' : 'none';
+  const dphi = 360 * d * Math.sin(th0);
+  $('#dphi').textContent = dphi.toFixed(1).replace('-', '−') + '°';
+  $('#warn').textContent = grating ? 'Grating lobe: with this spacing a second full-strength beam appears, sending power in the wrong direction. Keep spacing at λ/2 or less.' : '';
+  const show = Math.min(N, 16);
+  let ph = '';
+  for (let n = 0; n < show; n++) {
+    const p = (((-n * dphi) % 360) + 360) % 360;
+    const a = (p - 90) * D2R;
+    ph += `<span class="ph"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="#ff9a2e" stroke-width="1.6"/><line x1="10" y1="10" x2="${(10 + 7 * Math.cos(a)).toFixed(1)}" y2="${(10 + 7 * Math.sin(a)).toFixed(1)}" stroke="#ff9a2e" stroke-width="2" stroke-linecap="round"/></svg>φ${n} ${Math.round(p)}°</span>`;
+  }
+  if (N > show) ph += `<span class="ph" style="padding-left:9px">+ ${N - show} more</span>`;
+  $('#phases').innerHTML = ph;
+}
+nEl.addEventListener('input', drawPolar); steer.addEventListener('input', drawPolar);
+dSeg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  dSp = +b.dataset.d; dSeg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawPolar();
+});
+drawPolar();
+
+/* ---------------- beam management stepper ---------------- */
+const BM = [
+  ['Beam sweeping', 'Sweeping', 'The base station transmits beams across different directions, one after another, so that every part of the cell is covered.'],
+  ['Beam measurement', 'Measurement', 'The user measures the received quality of each beam. Beams pointing near the user arrive strong; the others arrive weak.'],
+  ['Beam determination', 'Determination', 'The strongest measured beam is selected as the best one for this user.'],
+  ['Beam reporting', 'Reporting', 'The user feeds that choice back to the base station, which now serves the user on the selected beam.'],
+  ['Beam tracking', 'Tracking', 'As the user moves, the beam direction is updated to follow, keeping the link aligned without a full new sweep.']
+];
+const bmSvg = $('#bmSvg'), bmChips = $('#bmChips');
+let bmI = 0;
+bmChips.innerHTML = BM.map((b, i) => `<button role="tab" id="bm${i}" aria-selected="${i === 0}">${i + 1}. ${b[1]}</button>`).join('');
+const GX = 90, GY = 215, BL = 440, BANG = [24, 16, 8, 0, -8, -16, -24];
+function lobePath(angDeg, len, N) {
+  let p = '';
+  const a0 = angDeg * D2R;
+  for (let i = 0; i <= 80; i++) {
+    const th = (-14 + i * 28 / 80) * D2R, a = Math.max(0, 1 + db(af(N, 0.5, th, 0)) / 30);
+    const inMain = Math.abs(Math.sin(th)) < 2 / N; const r = inMain ? a * len : 0;
+    const x = GX + r * Math.cos(a0 + th), y = GY - r * Math.sin(a0 + th);
+    p += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  return p + 'Z';
+}
+function drawBM() {
+  const i = bmI;
+  const ue = i < 4 ? [520, 262] : [560, 140];
+  const uAng = Math.atan2(-(ue[1] - GY), ue[0] - GX) * R2D;
+  const q = BANG.map(b => af(16, 0.5, uAng * D2R, b * D2R));
+  const bi = q.indexOf(Math.max(...q));
+  let s = `<defs><radialGradient id="bg1" cx="20%" cy="60%"><stop offset="0" stop-color="#12305a"/><stop offset="1" stop-color="#071124"/></radialGradient></defs><rect width="800" height="430" rx="18" fill="url(#bg1)"/>`;
+  // skyline
+  s += [[300, 60], [340, 90], [395, 50], [440, 110], [500, 70], [640, 95], [700, 60], [740, 120]].map(b => `<rect x="${b[0]}" y="${430 - b[1] - 40}" width="38" height="${b[1] + 40}" fill="#0c1a33"/>`).join('');
+  BANG.forEach((b, k) => {
+    let fill = '#4f8bff', op = 0.0, stroke = '#4f8bff', so = 0;
+    if (i === 0) { op = 0.16; so = 0.9; }
+    if (i === 1) { op = 0.1; so = 0.5; }
+    if (i >= 2) { op = k === bi ? 0.4 : 0.03; so = k === bi ? 1 : 0.15; if (k === bi) { fill = stroke = '#ff9a2e'; } }
+    if (i === 4 && k === bi) { op = 0; so = 0.25; }
+    s += `<path class="beam" d="${lobePath(b, BL, 16)}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-opacity="${so}" stroke-width="2"/>`;
+    if (i < 2) s += `<text x="${(GX + (BL + 22) * Math.cos(b * D2R)).toFixed(0)}" y="${(GY - (BL + 22) * Math.sin(b * D2R) + 5).toFixed(0)}" fill="#9cb0d0" font-size="14" text-anchor="middle">B${k + 1}</text>`;
+  });
+  if (i === 4) {
+    const old = [520, 262];
+    s += `<path class="beam" d="${lobePath(uAng, Math.hypot(ue[0] - GX, ue[1] - GY) * 1.05, 16)}" fill="#ff9a2e" fill-opacity=".42" stroke="#ff9a2e" stroke-width="2"/>`;
+    s += `<path d="M${old[0]} ${old[1]}Q610 230 ${ue[0]} ${ue[1] + 30}" fill="none" stroke="#ff9a2e" stroke-dasharray="6 7" stroke-width="2"/><rect x="${old[0] - 13}" y="${old[1] - 22}" width="26" height="44" rx="6" fill="none" stroke="#ff9a2e55" stroke-width="2"/>`;
+  }
+  // tower
+  s += `<path d="M${GX - 26} 430L${GX - 4} ${GY + 10}L${GX + 4} ${GY + 10}L${GX + 26} 430" fill="none" stroke="#9cb0d0" stroke-width="3"/><rect x="${GX - 8}" y="${GY - 34}" width="16" height="68" rx="4" fill="#0f1e38" stroke="#33d9ff" stroke-width="2.5"/>`;
+  s += `<text x="${GX}" y="${GY - 48}" fill="#e9f2ff" font-size="15" text-anchor="middle" font-weight="600">gNB</text>`;
+  // user phone
+  s += `<g transform="translate(${ue[0]} ${ue[1]})"><rect x="-14" y="-24" width="28" height="48" rx="6" fill="#1a2233" stroke="#e9f2ff" stroke-width="2"/><rect x="-10" y="-18" width="20" height="34" rx="2" fill="#ff9a2e"/></g><text x="${ue[0]}" y="${ue[1] + 46}" fill="#e9f2ff" font-size="15" text-anchor="middle" font-weight="600">User</text>`;
+  // measurement bars
+  if (i === 1 || i === 2) {
+    s += `<rect x="560" y="22" width="220" height="150" rx="14" fill="#050a14d9" stroke="#7aa6ff33"/><text x="670" y="44" fill="#9cb0d0" font-size="13" text-anchor="middle">Measured quality per beam</text>`;
+    q.forEach((a, k) => {
+      const h = Math.max(4, (1 + db(a) / 30) * 90), x = 578 + k * 28;
+      const c = i === 2 && k === bi ? '#ff9a2e' : '#4f8bff';
+      s += `<rect x="${x}" y="${150 - h}" width="18" height="${h.toFixed(1)}" rx="3" fill="${c}"/><text x="${x + 9}" y="166" fill="#9cb0d0" font-size="11" text-anchor="middle">B${k + 1}</text>`;
+    });
+  }
+  if (i === 3) {
+    s += `<path d="M${ue[0] - 20} ${ue[1] - 30}Q330 110 ${GX + 18} ${GY - 40}" fill="none" stroke="#ff9a2e" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#ar)"/><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ff9a2e"/></marker></defs>`;
+    s += `<rect x="250" y="108" width="190" height="40" rx="20" fill="#ff9a2e"/><text x="345" y="134" fill="#1a0d00" font-size="15" text-anchor="middle" font-weight="700">Report: best is B${bi + 1}</text>`;
+  }
+  bmSvg.innerHTML = s;
+  $('#bmTitle').textContent = BM[i][0];
+  $('#bmText').textContent = BM[i][2];
+  bmChips.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', k === i));
+  $('#bmPrev').disabled = i === 0; $('#bmNext').disabled = i === BM.length - 1;
+}
+bmChips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; bmI = +b.id.slice(2); drawBM(); });
+bmChips.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  bmI = clamp(bmI + (e.key === 'ArrowRight' ? 1 : -1), 0, BM.length - 1); drawBM(); document.getElementById('bm' + bmI).focus();
+});
+$('#bmPrev').addEventListener('click', () => { bmI = Math.max(0, bmI - 1); drawBM(); });
+$('#bmNext').addEventListener('click', () => { bmI = Math.min(BM.length - 1, bmI + 1); drawBM(); });
+drawBM();
+
+/* ---------------- CRB calculator ---------------- */
+const crbSvg = $('#crbSvg'), snr = $('#snr'), cN = $('#cN'), snap = $('#snap');
+function crbDeg(th, N, snrLin, Kn) {
+  const c = Math.cos(th);
+  const crb = 6 / (Kn * snrLin * N * (N * N - 1) * Math.PI * Math.PI * c * c);
+  return Math.sqrt(crb) * R2D;
+}
+const fmt = x => x >= 10 ? x.toFixed(0) + '°' : x >= 1 ? x.toFixed(1) + '°' : x >= 0.01 ? x.toFixed(2) + '°' : x.toExponential(1) + '°';
+function drawCRB() {
+  const N = +cN.value, Kn = +snap.value, sdb = +snr.value, sl = 10 ** (sdb / 10);
+  $('#snrOut').textContent = sdb + ' dB'; $('#cNOut').textContent = N; $('#snapOut').textContent = Kn;
+  const x0 = 64, x1 = 620, y0 = 22, y1 = 286;
+  const lo = -4, hi = 2;                         // 1e-4 .. 1e2 degrees
+  const X = a => x0 + (a + 80) / 160 * (x1 - x0);
+  const Yv = v => y0 + (hi - Math.log10(clamp(v, 10 ** lo, 10 ** hi))) / (hi - lo) * (y1 - y0);
+  let g = '';
+  for (let e = lo; e <= hi; e++) g += `<line x1="${x0}" x2="${x1}" y1="${Yv(10 ** e)}" y2="${Yv(10 ** e)}" stroke="#7aa6ff22"/><text x="${x0 - 8}" y="${Yv(10 ** e) + 4}" fill="#9cb0d0" font-size="12" text-anchor="end">${e >= 0 ? 10 ** e : '10' + ['⁻⁴', '⁻³', '⁻²', '⁻¹'][e + 4]}°</text>`;
+  for (let a = -80; a <= 80; a += 40) g += `<line x1="${X(a)}" x2="${X(a)}" y1="${y0}" y2="${y1}" stroke="#7aa6ff1a"/><text x="${X(a)}" y="${y1 + 20}" fill="#9cb0d0" font-size="12" text-anchor="middle">${a}°</text>`;
+  g += `<text x="${(x0 + x1) / 2}" y="${y1 + 40}" fill="#9cb0d0" font-size="13" text-anchor="middle">User angle θ</text>`;
+  let p = '';
+  for (let a = -80; a <= 80; a += 0.5) p += (a === -80 ? 'M' : 'L') + X(a).toFixed(1) + ' ' + Yv(crbDeg(a * D2R, N, sl, Kn)).toFixed(1);
+  const v0 = crbDeg(0, N, sl, Kn), v45 = crbDeg(45 * D2R, N, sl, Kn);
+  g += `<path d="${p}" fill="none" stroke="#33d9ff" stroke-width="3"/>`;
+  g += `<circle cx="${X(0)}" cy="${Yv(v0)}" r="6" fill="#ff9a2e"/><circle cx="${X(45)}" cy="${Yv(v45)}" r="5" fill="#e9f2ff"/>`;
+  g += `<text x="${x0 + 6}" y="${y0 + 14}" fill="#9cb0d0" font-size="12">lowest possible angle error (√CRB)</text>`;
+  crbSvg.innerHTML = g;
+  $('#r0').textContent = fmt(v0); $('#r45').textContent = fmt(v45);
+}
+[snr, cN, snap].forEach(x => x.addEventListener('input', drawCRB));
+drawCRB();
+
+/* ---------------- optimization loop ---------------- */
+const OPT = ['Compute the array response a(θ)', 'Compute the Fisher information J(θ)', 'Compute the CRB = J(θ)⁻¹', 'Evaluate the objective', 'Update the beamforming parameters'];
+$('#olist').innerHTML = OPT.map((o, i) => `<li id="ol${i}"><b>${i + 1}</b><span>${o}</span></li>`).join('') + '<li style="border-style:dashed"><b>↻</b><span>Repeat until the stopping condition is met</span></li>';
+(() => {
+  const cx = 260, cy = 220, R = 160, short = ['Array response', 'Fisher info J', 'CRB = J⁻¹', 'Objective', 'Update weights'];
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#7aa6ff44" stroke-width="2" stroke-dasharray="4 10"/>`;
+  short.forEach((t, i) => {
+    const a = (-90 + i * 72) * D2R, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    s += `<g id="on${i}"><rect x="${x - 72}" y="${y - 24}" width="144" height="48" rx="24" fill="#0f1e38" stroke="#33d9ff" stroke-width="2"/><text x="${x}" y="${y + 5}" fill="#e9f2ff" font-size="15" text-anchor="middle" font-family="Sora,sans-serif">${t}</text></g>`;
+  });
+  s += `<circle id="odot" r="9" fill="#ff9a2e" cx="${cx}" cy="${cy - R}"/><text x="${cx}" y="${cy - 4}" fill="#e9f2ff" font-size="20" text-anchor="middle" font-family="Sora,sans-serif" font-weight="700">Optimize</text><text x="${cx}" y="${cy + 20}" fill="#9cb0d0" font-size="13" text-anchor="middle">until converged</text>`;
+  $('#loop').innerHTML = s;
+  const dot = $('#odot');
+  let ph = 0, lastT = performance.now(), on = false, busy = false;
+  const go = () => { if (!busy) { busy = true; lastT = performance.now(); requestAnimationFrame(tick); } };
+  const lio = new IntersectionObserver(es => { on = es[0].isIntersecting; if (on) go(); });
+  lio.observe($('#loop'));
+  function tick(now) {
+    busy = false;
+    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (!reduce) ph = (ph + dt / 7.5) % 1;
+    const a = (-90 + ph * 360) * D2R;
+    dot.setAttribute('cx', (cx + R * Math.cos(a)).toFixed(1)); dot.setAttribute('cy', (cy + R * Math.sin(a)).toFixed(1));
+    const k = Math.floor((ph * 5 + 0.5) % 5);
+    for (let i = 0; i < 5; i++) {
+      const hit = i === k;
+      document.getElementById('on' + i).querySelector('rect').setAttribute('stroke', hit ? '#ff9a2e' : '#33d9ff');
+      document.getElementById('ol' + i).classList.toggle('on', hit);
+    }
+    if (on && !reduce) go();
+  }
+  go();
+})();
+
+/* ---------------- applications ---------------- */
+const ic = {
+  nr: '<svg viewBox="0 0 52 52" fill="none" stroke-width="2.4" stroke-linecap="round"><rect x="16" y="8" width="20" height="36" rx="4" stroke="#e9f2ff"/><path d="M23 38h6" stroke="#e9f2ff"/><path d="M40 14c4 3 4 10 0 13M44 10c6 5 6 16 0 21" stroke="#ff9a2e"/></svg>',
+  mimo: '<svg viewBox="0 0 52 52" fill="none" stroke-width="2.4" stroke-linecap="round"><rect x="6" y="10" width="18" height="32" rx="3" stroke="#e9f2ff"/><g fill="#33d9ff" stroke="none"><rect x="10" y="14" width="4" height="4" rx="1"/><rect x="16" y="14" width="4" height="4" rx="1"/><rect x="10" y="22" width="4" height="4" rx="1"/><rect x="16" y="22" width="4" height="4" rx="1"/><rect x="10" y="30" width="4" height="4" rx="1"/><rect x="16" y="30" width="4" height="4" rx="1"/></g><path d="M28 18l18-8M28 26h18M28 34l18 8" stroke="#ff9a2e"/></svg>',
+  city: '<svg viewBox="0 0 52 52" fill="none" stroke-width="2.4" stroke-linejoin="round"><path d="M4 46h44" stroke="#e9f2ff" stroke-linecap="round"/><path d="M8 46V24h10v22M18 46V12h12v34M30 46V20h14v26" stroke="#e9f2ff"/><path d="M24 6v6" stroke="#33d9ff" stroke-linecap="round"/><circle cx="24" cy="5" r="2" fill="#ff9a2e" stroke="none"/></svg>',
+  car: '<svg viewBox="0 0 52 52" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 34v-6l6-10h24l8 10v6z" stroke="#e9f2ff"/><circle cx="15" cy="35" r="4" stroke="#e9f2ff"/><circle cx="37" cy="35" r="4" stroke="#e9f2ff"/><path d="M14 12c6-5 18-5 24 0M18 8c4-3 12-3 16 0" stroke="#ff9a2e"/></svg>',
+  iot: '<svg viewBox="0 0 52 52" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="26" cy="26" r="5" fill="#33d9ff" stroke="none"/><circle cx="9" cy="12" r="4" stroke="#e9f2ff"/><circle cx="43" cy="12" r="4" stroke="#e9f2ff"/><circle cx="9" cy="40" r="4" stroke="#e9f2ff"/><circle cx="43" cy="40" r="4" stroke="#e9f2ff"/><path d="M12 15l10 8M40 15l-10 8M12 37l10-8M40 37l-10-8" stroke="#ff9a2e"/></svg>'
+};
+const APPS = [
+  ['nr', '5G NR', 'Focused beams recover the path loss of high frequency bands, bringing higher data rates and wider coverage.'],
+  ['mimo', 'Massive MIMO', 'Large arrays form many beams at once, serving several users on the same frequencies.'],
+  ['city', 'Smart cities', 'Dense cells interfere less with each other when energy goes only where users are.'],
+  ['car', 'Autonomous vehicles', 'Beam tracking keeps fast, low-latency links aligned as vehicles move.'],
+  ['iot', 'Internet of Things', 'Directed energy reaches many low-power devices, and accurate angle estimates help locate them.']
+];
+$('#apps').innerHTML = APPS.map(a => `<div class="app">${ic[a[0]]}<h3>${a[1]}</h3><p>${a[2]}</p></div>`).join('');
+}
+</script>
+</body>
+</html>
